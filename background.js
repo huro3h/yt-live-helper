@@ -410,3 +410,71 @@ chrome.windows.onBoundsChanged.addListener(async (win) => {
   await chrome.storage.local.set({ [GUIDE_BOUNDS_KEY]: { left, top, width, height } });
   await rememberNormalWindows();
 });
+
+const LAST_FOCUSED_KEY = 'lastFocusedWindowId';
+const SUPPRESS_RAISE_MS = 1000;
+let suppressRaiseUntil = 0;
+let focusQueue = Promise.resolve();
+
+async function viewerWindowId() {
+  const { [VIEWER_TAB_KEY]: tabId } = await chrome.storage.session.get(VIEWER_TAB_KEY);
+  if (typeof tabId !== 'number') return null;
+  try {
+    return (await chrome.tabs.get(tabId)).windowId;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function guidePartner(guide) {
+  const normals = (await chrome.windows.getAll({ windowTypes: ['normal'] }))
+    .filter((w) => w.state !== 'minimized');
+  const docked = normals.find((w) => w.state === 'normal' && dockSide(boundsOf(guide), boundsOf(w)));
+  if (docked) return docked;
+  const viewerId = await viewerWindowId();
+  return normals.find((w) => w.id === viewerId) || null;
+}
+
+async function isGuidePartner(guide, win) {
+  if (win.type !== 'normal' || win.state === 'minimized') return false;
+  if (win.state === 'normal' && dockSide(boundsOf(guide), boundsOf(win))) return true;
+  return win.id === (await viewerWindowId());
+}
+
+async function raiseTogether(windowId) {
+  const { [LAST_FOCUSED_KEY]: last } = await chrome.storage.session.get(LAST_FOCUSED_KEY);
+  await chrome.storage.session.set({ [LAST_FOCUSED_KEY]: windowId });
+  if (windowId === chrome.windows.WINDOW_ID_NONE) return;
+  if (Date.now() < suppressRaiseUntil) return;
+  const { guideWindowRaiseTogether } = await chrome.storage.local.get('guideWindowRaiseTogether');
+  if (guideWindowRaiseTogether === false) return;
+  const guideId = await guideWindowId();
+  if (guideId === null) return;
+  let guide;
+  let focused;
+  try {
+    guide = await chrome.windows.get(guideId);
+    focused = windowId === guideId ? guide : await chrome.windows.get(windowId);
+  } catch (e) {
+    return;
+  }
+  if (guide.state === 'minimized') return;
+  let other;
+  if (windowId === guideId) {
+    other = await guidePartner(guide);
+  } else {
+    other = (await isGuidePartner(guide, focused)) ? guide : null;
+  }
+  if (!other || last === other.id) return;
+  suppressRaiseUntil = Date.now() + SUPPRESS_RAISE_MS;
+  try {
+    await chrome.windows.update(other.id, { focused: true });
+    await chrome.windows.update(windowId, { focused: true });
+  } catch (e) {
+  }
+  suppressRaiseUntil = Date.now() + SUPPRESS_RAISE_MS;
+}
+
+chrome.windows.onFocusChanged.addListener((windowId) => {
+  focusQueue = focusQueue.then(() => raiseTogether(windowId)).catch(() => {});
+});

@@ -208,6 +208,17 @@ Toggles default `true` except the opt-in ones, which default `false`:
   (guide right edge = main left, heights equal); 2nd tab → still 1; close + reload → 0; session
   flag cleared + no cookie → 0; with cookie → 1; popup toggle persists. **Not verified:** a real
   browser restart, and whether focus really stays (background-launched browser has no focus).
+  **Raise together:** toggle 「別ウィンドウも一緒に前面に出す」, key `guideWindowRaiseTogether`, default **true**
+  (in `SETTING_KEYS`). Extensions cannot keep a window on top (no always-on-top for `popup` windows), so
+  `background.js` listens to `windows.onFocusChanged`: when focus lands on the guide or its partner and the
+  previously focused window (`storage.session.lastFocusedWindowId`, survives SW restarts; handlers serialized by
+  `focusQueue`) was not the other one of the pair, it `windows.update(other, {focused:true})` then refocuses the
+  clicked one. Partner of the guide = a `normal`-state window it is docked to (`dockSide`), else the viewer tab's
+  window; minimized windows are skipped. `suppressRaiseUntil` (1s) ignores the focus events we cause.
+  Verified in Brave Nightly via the service worker with `windows.update` stubbed (focus calls only logged, to keep
+  the test browser in the background): from another app → main raises guide then main and vice versa, guide↔main
+  → nothing, an undocked non-viewer window → nothing, toggle OFF → nothing. **Not verified:** the real macOS
+  z-order against other apps — check by hand.
   **Live info rows:** toggle 「別ウィンドウに配信の情報を表示」,
   key `guideWindowLiveInfo`, default **true** (in `SETTING_KEYS`). In the guide window only,
   `guide-window.js` appends `<div class="ylh-live-info">` (2 lines: title / `591人視聴 · 1h23m` — elapsed `<h>h<mm>m`, no seconds; under 1h just `<mm>m`, hours not zero-padded)

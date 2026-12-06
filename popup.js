@@ -51,6 +51,7 @@ const liveChannelDirectLinkToggle = document.getElementById('liveChannelDirectLi
 const guideWindowButtonToggle = document.getElementById('guideWindowButtonToggle');
 const guideWindowLiveInfoToggle = document.getElementById('guideWindowLiveInfoToggle');
 const guideWindowAutoOpenToggle = document.getElementById('guideWindowAutoOpenToggle');
+const guideWindowRaiseTogetherToggle = document.getElementById('guideWindowRaiseTogetherToggle');
 const translucentGuideToggle = document.getElementById('translucentGuideToggle');
 const guideTransparencyFields = document.getElementById('guideTransparencyFields');
 const guideTransparencyInput = document.getElementById('guideTransparency');
@@ -101,6 +102,7 @@ let liveChannelDirectLink = true;
 let guideWindowButton = true;
 let guideWindowLiveInfo = true;
 let guideWindowAutoOpen = false;
+let guideWindowRaiseTogether = true;
 let translucentGuide = true;
 const DEFAULT_GUIDE_TRANSPARENCY = 45;
 const MIN_GUIDE_TRANSPARENCY = 0;
@@ -142,6 +144,7 @@ const SETTING_KEYS = [
   'guideWindowButton',
   'guideWindowLiveInfo',
   'guideWindowAutoOpen',
+  'guideWindowRaiseTogether',
   'translucentGuide',
   'guideTransparency',
   'autoQuality',
@@ -217,6 +220,9 @@ async function init() {
   if (typeof stored.guideWindowAutoOpen === 'boolean') {
     guideWindowAutoOpen = stored.guideWindowAutoOpen;
   }
+  if (typeof stored.guideWindowRaiseTogether === 'boolean') {
+    guideWindowRaiseTogether = stored.guideWindowRaiseTogether;
+  }
   if (typeof stored.sortLiveChannels === 'boolean') {
     sortLiveChannels = stored.sortLiveChannels;
   }
@@ -281,6 +287,7 @@ async function init() {
   guideWindowButtonToggle.classList.toggle('on', guideWindowButton);
   guideWindowLiveInfoToggle.classList.toggle('on', guideWindowLiveInfo);
   guideWindowAutoOpenToggle.classList.toggle('on', guideWindowAutoOpen);
+  guideWindowRaiseTogetherToggle.classList.toggle('on', guideWindowRaiseTogether);
   translucentGuideToggle.classList.toggle('on', translucentGuide);
   guideTransparencyInput.value = String(parseGuideTransparency(stored.guideTransparency) ?? DEFAULT_GUIDE_TRANSPARENCY);
   syncGuideTransparencyFields();
@@ -538,6 +545,12 @@ guideWindowAutoOpenToggle.addEventListener('click', () => {
   guideWindowAutoOpen = !guideWindowAutoOpen;
   guideWindowAutoOpenToggle.classList.toggle('on', guideWindowAutoOpen);
   chrome.storage.local.set({ guideWindowAutoOpen });
+});
+
+guideWindowRaiseTogetherToggle.addEventListener('click', () => {
+  guideWindowRaiseTogether = !guideWindowRaiseTogether;
+  guideWindowRaiseTogetherToggle.classList.toggle('on', guideWindowRaiseTogether);
+  chrome.storage.local.set({ guideWindowRaiseTogether });
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
