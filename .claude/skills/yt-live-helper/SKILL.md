@@ -217,8 +217,8 @@ Toggles default `true` except the opt-in ones, which default `false`:
   window; minimized windows are skipped. `suppressRaiseUntil` (1s) ignores the focus events we cause.
   Verified in Brave Nightly via the service worker with `windows.update` stubbed (focus calls only logged, to keep
   the test browser in the background): from another app → main raises guide then main and vice versa, guide↔main
-  → nothing, an undocked non-viewer window → nothing, toggle OFF → nothing. **Not verified:** the real macOS
-  z-order against other apps — check by hand.
+  → nothing, an undocked non-viewer window → nothing, toggle OFF → nothing. Confirmed by hand on macOS: both
+  windows come to the front over other apps together.
   **Live info rows:** toggle 「別ウィンドウに配信の情報を表示」,
   key `guideWindowLiveInfo`, default **true** (in `SETTING_KEYS`). In the guide window only,
   `guide-window.js` appends `<div class="ylh-live-info">` (2 lines: title / `591人視聴 · 1h23m` — elapsed `<h>h<mm>m`, no seconds; under 1h just `<mm>m`, hours not zero-padded)
