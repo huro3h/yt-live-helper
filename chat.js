@@ -22,6 +22,13 @@
       id: 'ylh-hide-system-messages',
       css: 'yt-live-chat-viewer-engagement-message-renderer{display:none!important;}',
     },
+    hideChatGiftButtons: {
+      id: 'ylh-hide-chat-gift-buttons',
+      css:
+        'yt-live-chat-message-input-renderer #jewels-gifts-button,' +
+        'yt-live-chat-message-input-renderer #product-picker' +
+        '{display:none!important;}',
+    },
   };
 
   function applyStyle(key, on) {
@@ -92,7 +99,7 @@
     done = true;
   }
 
-  chrome.storage.local.get(['allChat', 'hidePinned', 'hidePolls', 'hideSystemMessages'], (stored) => {
+  chrome.storage.local.get(['allChat', 'hidePinned', 'hidePolls', 'hideSystemMessages', 'hideChatGiftButtons'], (stored) => {
     const allChat = typeof stored.allChat === 'boolean' ? stored.allChat : true;
     const hidePinned =
       typeof stored.hidePinned === 'boolean' ? stored.hidePinned : true;
@@ -103,6 +110,7 @@
       typeof stored.hideSystemMessages === 'boolean' ? stored.hideSystemMessages : true;
     if (hidePolls) applyStyle('hidePolls', true);
     if (hideSystemMessages) applyStyle('hideSystemMessages', true);
+    if (stored.hideChatGiftButtons !== false) applyStyle('hideChatGiftButtons', true);
     if (allChat) startAllChat();
   });
 
@@ -112,6 +120,9 @@
     if (changes.hidePolls) applyStyle('hidePolls', changes.hidePolls.newValue !== false);
     if (changes.hideSystemMessages) {
       applyStyle('hideSystemMessages', changes.hideSystemMessages.newValue !== false);
+    }
+    if (changes.hideChatGiftButtons) {
+      applyStyle('hideChatGiftButtons', changes.hideChatGiftButtons.newValue !== false);
     }
   });
 })();

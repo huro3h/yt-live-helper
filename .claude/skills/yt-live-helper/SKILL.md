@@ -56,6 +56,15 @@ Toggles default `true` except the opt-in ones, which default `false`:
   `hideSystemMessages`) — hide the notices YouTube itself inserts into the chat
   list (welcome / community guidelines, "enough Jewels to send a gift",
   "@user is #1 in the ranking") via injected CSS. `chat.js`. Purely local.
+- **Gift/support button hide** (`ギフト・サポートボタンを非表示`, key
+  `hideChatGiftButtons`, default **true**) — hide the 「ギフト」 (Jewels) and
+  「@channel をサポート」 (Super Chat etc.) buttons right of the chat input via
+  injected CSS. `chat.js`. Purely local. Measured in Chrome Dev (logged in):
+  `yt-live-chat-message-input-renderer #jewels-gifts-button` (div holding
+  `yt-pdg-gift-button-view-model`) and `#product-picker`
+  (`yt-live-chat-icon-toggle-button-renderer` in `#picker-buttons`). Hidden by id,
+  not aria-label (language / channel name dependent). With both hidden,
+  `#input-container` grew into the freed space (440px of a 528px chat); emoji and the reaction panel (sibling of `#product-picker`) stay.
 - **Live related-videos hide** (`チャット下のおすすめ動画を非表示`, key
   `hideLiveRelated`, default **true**, in 「ライブ配信」) — hide the recommended
   videos list (`#related`, chips すべて/関連動画/おすすめ…) that sits under the live
@@ -727,8 +736,8 @@ scripts reach subframes only when `all_frames` is set. This is a **separate
 `content_scripts` entry** from the live pair (which matches only the top-frame
 watch/live URLs), so they never run in the chat frame and `chat.js`
 never runs in the top frame. Purely DOM/CSS — no player methods — so ISOLATED
-world is fine (no MAIN-world bridge needed). Handles four features (`allChat`,
-`hidePinned`, `hidePolls`, `hideSystemMessages`), read from `chrome.storage.local` on load.
+world is fine (no MAIN-world bridge needed). Handles five features (`allChat`,
+`hidePinned`, `hidePolls`, `hideSystemMessages`, `hideChatGiftButtons`), read from `chrome.storage.local` on load.
 
 **Pinned-message hide (`hidePinned`).** Injects one `<style id="ylh-hide-pinned">`
 into the chat iframe:

@@ -40,6 +40,7 @@ const allChatToggle = document.getElementById('allChatToggle');
 const hidePinnedToggle = document.getElementById('hidePinnedToggle');
 const hidePollsToggle = document.getElementById('hidePollsToggle');
 const hideSystemMessagesToggle = document.getElementById('hideSystemMessagesToggle');
+const hideChatGiftButtonsToggle = document.getElementById('hideChatGiftButtonsToggle');
 const hideLiveRelatedToggle = document.getElementById('hideLiveRelatedToggle');
 const preferHorizontalLiveToggle = document.getElementById('preferHorizontalLiveToggle');
 const tabMuteMarkToggle = document.getElementById('tabMuteMarkToggle');
@@ -94,6 +95,7 @@ let allChat = true;
 let hidePinned = true;
 let hidePolls = true;
 let hideSystemMessages = true;
+let hideChatGiftButtons = true;
 let hideLiveRelated = true;
 let preferHorizontalLive = true;
 let tabMuteMark = true;
@@ -136,6 +138,7 @@ const SETTING_KEYS = [
   'hidePinned',
   'hidePolls',
   'hideSystemMessages',
+  'hideChatGiftButtons',
   'hideLiveRelated',
   'preferHorizontalLive',
   'tabMuteMark',
@@ -200,6 +203,9 @@ async function init() {
   }
   if (typeof stored.hideSystemMessages === 'boolean') {
     hideSystemMessages = stored.hideSystemMessages;
+  }
+  if (typeof stored.hideChatGiftButtons === 'boolean') {
+    hideChatGiftButtons = stored.hideChatGiftButtons;
   }
   if (typeof stored.hideLiveRelated === 'boolean') {
     hideLiveRelated = stored.hideLiveRelated;
@@ -282,6 +288,7 @@ async function init() {
   hidePinnedToggle.classList.toggle('on', hidePinned);
   hidePollsToggle.classList.toggle('on', hidePolls);
   hideSystemMessagesToggle.classList.toggle('on', hideSystemMessages);
+  hideChatGiftButtonsToggle.classList.toggle('on', hideChatGiftButtons);
   hideLiveRelatedToggle.classList.toggle('on', hideLiveRelated);
   preferHorizontalLiveToggle.classList.toggle('on', preferHorizontalLive);
   tabMuteMarkToggle.classList.toggle('on', tabMuteMark);
@@ -794,6 +801,12 @@ hideSystemMessagesToggle.addEventListener('click', () => {
   hideSystemMessages = !hideSystemMessages;
   hideSystemMessagesToggle.classList.toggle('on', hideSystemMessages);
   chrome.storage.local.set({ hideSystemMessages });
+});
+
+hideChatGiftButtonsToggle.addEventListener('click', () => {
+  hideChatGiftButtons = !hideChatGiftButtons;
+  hideChatGiftButtonsToggle.classList.toggle('on', hideChatGiftButtons);
+  chrome.storage.local.set({ hideChatGiftButtons });
 });
 
 hideLiveRelatedToggle.addEventListener('click', () => {
