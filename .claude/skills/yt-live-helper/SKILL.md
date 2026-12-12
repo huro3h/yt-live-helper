@@ -56,6 +56,20 @@ Toggles default `true` except the opt-in ones, which default `false`:
   `hideSystemMessages`) — hide the notices YouTube itself inserts into the chat
   list (welcome / community guidelines, "enough Jewels to send a gift",
   "@user is #1 in the ranking") via injected CSS. `chat.js`. Purely local.
+- **Live related-videos hide** (`チャット下のおすすめ動画を非表示`, key
+  `hideLiveRelated`, default **true**, in 「ライブ配信」) — hide the recommended
+  videos list (`#related`, chips すべて/関連動画/おすすめ…) that sits under the live
+  chat in the right column. `related.js`, ISOLATED, all of
+  `https://www.youtube.com/*` at `document_start` (SPA navigation into a stream
+  never reloads the script), top frame only — one `<style id="ylh-hide-live-related">`
+  with `ytd-watch-flexy[should-stamp-chat] #secondary #related`, toggled live via
+  `storage.onChanged`, same shape as `thumbnail.js`. Measured in Chrome Dev:
+  `should-stamp-chat` is on `ytd-watch-flexy` on a live page with chat and absent on
+  a plain VOD (Big Buck Bunny), so VODs keep their related list. Chosen over
+  `live-chat-present-and-expanded` (also present) because the name suggests it drops
+  when the chat is collapsed — not measured. Archives with chat replay are presumably
+  hidden too (same attribute; not checked). The CSS hid `#related` (height 0) on a
+  real stream with the chat untouched.
 - **Live-channel sort** (`ライブ中・お気に入りを上に表示`, key `sortLiveChannels`) —
   in the left sidebar's 登録チャンネル list, lift entries to the top in four tiers:
   **live favorites → other live → offline favorites →
@@ -417,7 +431,7 @@ Project-specific:
 
 Content scripts: the live pair (`live-bridge.js` + `live-inject.js`), `fav-watch.js`,
 `horizontal.js` and `mute-mark.js` on watch/live pages; `chat.js` in the chat frame;
-`auto-like.js`, `guide.js`, `guide-window.js` + `guide-window-inject.js`, `thumbnail.js`
+`auto-like.js`, `guide.js`, `guide-window.js` + `guide-window-inject.js`, `thumbnail.js`, `related.js`
 and the quality pair on all of youtube.com. Plus a small `background.js`
 service worker and `options.html`/`options.js` (`options_ui`). No `host_permissions`;
 only the `storage` permission.
